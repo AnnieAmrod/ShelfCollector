@@ -5,6 +5,7 @@ from django.contrib.messages.views import SuccessMessageMixin
 from .models import Genero, Carpeta
 from .mixins import AreaRestringidaMixin, GeneroMixin, CarpetaMixin
 from django.urls import reverse_lazy
+from django.db.models.functions import Lower
 
 
 # Create your views here.
@@ -79,7 +80,7 @@ class GeneroListView(TemplateView):
         # else:
         #     # Filtrar solo los géneros del usuario autenticado
         #     generos = Genero.objects.filter(usuario=self.request.user)
-        generos = Genero.objects.all()
+        generos = Genero.objects.all().order_by(Lower('nombre'))
 
         # Filtrar los objetos de Genero utilizando los filtros recibidos
         if nombre:
