@@ -5,6 +5,7 @@ from django.views.generic.edit import CreateView, UpdateView, DeleteView
 from django.views.generic import TemplateView
 from django.db import transaction
 from django.utils.html import format_html
+import re
 
 from django.db.models import Count, Min
 
@@ -297,6 +298,53 @@ class VideojuegoDeleteView(AreaRestringidaMixin, DeleteView):
 class VideojuegoListView(TemplateView):
     template_name = 'gamesapp/listado_videojuegos.html'
 
+    # Expresión para reconocer números romanos válidos (I, IV, IX, XIV, ...)
+    ROMAN_VALID_RE = re.compile(
+        r'^M{0,4}(CM|CD|D?C{0,3})(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$'
+    )
+
+    # Función para convertir números romanos a enteros
+    def roman_to_int(self, roman):
+        roman_numerals = {
+            'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100, 'D': 500, 'M': 1000
+        }
+        prev_value = 0
+        total = 0
+        for char in reversed(roman):
+            value = roman_numerals[char]
+            if value < prev_value:
+                total -= value
+            else:
+                total += value
+            prev_value = value
+        return total
+
+    def is_valid_roman(self, token):
+        return bool(self.ROMAN_VALID_RE.match(token))
+
+    def parse_name(self, name):
+        """Separa el nombre en (base, valor romano, valor arábigo, resto).
+
+        Reconoce el número romano esté al final o en medio del título
+        (por ejemplo "Final Fantasy VII" o "Assassin's Creed IV: Black Flag")
+        y combinaciones como "Final Fantasy X-2" o "XIII-2".
+        Devuelve valor romano None si el nombre no tiene número romano.
+        """
+        pattern = re.compile(r'(?<!\w)([IVXLCDM]+)(?:-(\d+))?(?!\w)')
+        for match in pattern.finditer(name):
+            roman_part = match.group(1)
+            if not self.is_valid_roman(roman_part):
+                continue
+            suffix = name[match.end():]
+            # Evitar confundir el pronombre inglés "I" con el número romano I
+            if roman_part == 'I' and re.match(r'\s+[A-Za-z]', suffix):
+                continue
+            arabic_part = int(match.group(2)) if match.group(2) else 0
+            base_name = name[:match.start()].strip(' \t-–—:,')
+            suffix = suffix.strip(' \t-–—:,')
+            return base_name, self.roman_to_int(roman_part), arabic_part, suffix
+        return name, None, 0, ''
+
     def get_context_data(self, **kwargs):
         context = super(VideojuegoListView, self).get_context_data(**kwargs)
 
@@ -362,6 +410,21 @@ class VideojuegoListView(TemplateView):
             # Filtrar por carpeta seleccionada
             videojuegos = videojuegos.filter(carpeta_id=carpeta)
 
+        # Ordenar por nombre base y, si existe, por el número romano/arábigo antes de eliminar duplicados
+        videojuegos_list = list(videojuegos)
+
+        def sort_key(videojuego):
+            base_name, roman_value, arabic_value, suffix = self.parse_name(videojuego.nombre)
+            if roman_value is None:
+                # Tupla de la misma forma y tipos que el resto para poder comparar
+                return (base_name.casefold(), float('inf'), 0, '', videojuego.nombre.casefold())
+            return (base_name.casefold(), roman_value, arabic_value, suffix.casefold(),
+                    videojuego.nombre.casefold())
+
+        # Ordenar la lista de videojuegos
+        videojuegos_sorted = sorted(videojuegos_list, key=sort_key)
+
+
         # Eliminar duplicados en Python
         def unique_videojuegos(videojuegos):
             seen = set()
@@ -375,7 +438,7 @@ class VideojuegoListView(TemplateView):
 
         # Obtener todos los videojuegos filtrados
         # context['videojuegos'] = videojuegos
-        context['videojuegos'] = unique_videojuegos(videojuegos)
+        context['videojuegos'] = unique_videojuegos(videojuegos_sorted)
 
         return context
 
