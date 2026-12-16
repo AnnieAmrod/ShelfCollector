@@ -4,7 +4,7 @@ from django.contrib.messages.views import SuccessMessageMixin
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
 from django.views.generic import TemplateView
 from django.db import transaction
-from django.utils.html import format_html
+from django.utils.safestring import mark_safe
 import re
 
 from django.db.models import Count, Min
@@ -505,8 +505,8 @@ def videojuego_detail_view(request,pk):
     # videojuego = Videojuego.objects.get(pk=pk)
     videojuego = get_object_or_404(Videojuego, pk=pk)
 
-    # Decodificar la sinopsis usando format_html
-    videojuego.sinopsis = format_html(videojuego.sinopsis)
+    # Marcar la sinopsis como HTML seguro (CKEditor ya guarda HTML)
+    videojuego.sinopsis = mark_safe(videojuego.sinopsis)
 
     context = {'videojuego': videojuego}
     return render(request,'gamesapp/detalle_videojuego.html',context)
@@ -517,8 +517,8 @@ def videojuego_detail_view(request,pk):
 def videojuegoView(request, pk):
     videojuego = get_object_or_404(Videojuego, pk=pk)
 
-    # Decodificar la sinopsis usando format_html
-    videojuego.sinopsis = format_html(videojuego.sinopsis)
+    # Marcar la sinopsis como HTML seguro (CKEditor ya guarda HTML)
+    videojuego.sinopsis = mark_safe(videojuego.sinopsis)
 
     context = {'videojuego': videojuego}
     return render(request, 'gamesapp/listado_videojuegos.html', context)
@@ -532,8 +532,8 @@ class VideojuegoDetailView(TemplateView):
         game_id = kwargs.get('id')
         videojuego = Videojuego.objects.get(id=game_id)
 
-        # Decodificar la sinopsis usando format_html
-        videojuego.sinopsis = format_html(videojuego.sinopsis)
+        # Marcar la sinopsis como HTML seguro (CKEditor ya guarda HTML)
+        videojuego.sinopsis = mark_safe(videojuego.sinopsis)
 
         context['videojuego'] = videojuego
         # context['videojuego'] = get_object_or_404(Videojuego, id=game_id)

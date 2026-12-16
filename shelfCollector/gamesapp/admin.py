@@ -1,5 +1,5 @@
 from django.contrib import admin
-from django.utils.html import format_html
+from django.utils.safestring import mark_safe
 from django.utils.text import Truncator
 
 # Register your models here.
@@ -51,13 +51,13 @@ class VideojuegoAdmin(admin.ModelAdmin):
 
     def display_descripcion(self, obj):
         truncated_text = Truncator(obj.descripcion).chars(60)
-        return format_html(truncated_text)
+        return mark_safe(truncated_text)
 
     display_descripcion.short_description = 'Sinopsis'
 
     def display_sinopsis(self, obj):
         truncated_text = Truncator(obj.sinopsis).chars(60)
-        return format_html(truncated_text)
+        return mark_safe(truncated_text)
 
     display_sinopsis.short_description = 'Sinopsis'
 
@@ -123,13 +123,13 @@ class RecopilacionAdmin(admin.ModelAdmin):
 
     def display_descripcion(self, obj):
         truncated_text = Truncator(obj.descripcion).chars(60)
-        return format_html(truncated_text)
+        return mark_safe(truncated_text)
 
     display_descripcion.short_description = 'Sinopsis'
 
     def display_sinopsis(self, obj):
         truncated_text = Truncator(obj.sinopsis).chars(60)
-        return format_html(truncated_text)
+        return mark_safe(truncated_text)
 
     display_sinopsis.short_description = 'Sinopsis'
 
