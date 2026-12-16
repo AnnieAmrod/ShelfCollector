@@ -1,0 +1,106 @@
+{% extends 'common/base_gamesapp.html' %}
+
+{% block content %}
+<div class="container mt-5 pb-5">
+    <div class="row">
+        <div class="col-md-6 col-lg-4">
+            <! ------------------------------- NOMBRE ----------------------------------->
+            <h2>{{ genero.nombre }}</h2>
+            <! ---------------------------- DESCRIPCIÓN --------------------------------->
+            <p><strong>Descripción:</strong> {% if genero.descripcion %} {{ genero.descripcion|safe }} {% else %} Desconocida {% endif %}</p>
+            {% if user.is_authenticated %}
+                {% if genero.usuario == user or user.is_staff %}
+                    <a href="{% url 'genero_update' pk=genero.id %}" class="btn">Editar</a>
+                {% endif %}
+            {% endif %}
+            <a href="{% url 'generos' %}" class="btn">Volver</a>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-12">
+            <! ---------------------------- VIDEOJUEGOS --------------------------------->
+            <h3>Videojuegos</h3>
+            <hr>
+            <div class="row">
+                {% for videojuego in genero.videojuegos_generos.all|dictsort:"nombre" %}
+                    <div class="col-sm-4 col-xl-2 mb-3">
+                        <a href="{% url 'videojuego_detail' id=videojuego.id %}">
+                            <div class="card game">
+                                {% if videojuego.img %}
+                                    <img src="{{ videojuego.img }}" class="card-img-top {% if videojuego.wish_list or videojuego.tenemos == 'n' %}wishlist-img{% endif %}" alt="{{ videojuego.nombre }}">
+                                {% endif %}
+                                {% if videojuego.wish_list %}
+                                    <span class="badge wishlist-badge">Wishlist</span>
+                                {% elif videojuego.tenemos == 'n' %}
+                                    <span class="badge wishlist-badge">No tenemos</span>
+                                {% endif %}
+                                <div class="card-body game">
+                                    <h2 class="card-title h5">{{ videojuego.nombre }}</h2>
+                                    {% if videojuego.descripcion|length > 70 %}
+                                    <p class="card-text">{{ videojuego.descripcion|safe|slice:":70" }}...</p>
+                                    {% elif videojuego.descripcion|length < 70 %}
+                                    <p class="card-text">{{ videojuego.descripcion|safe }}</p>
+                                    {% elif videojuego.descripcion|length == 0 %}
+                                    <p class="card-text d-none"></p>
+                                    {% endif %}
+                                    {% if user.is_authenticated and videojuego.usuario == user %}
+                                        <a href="{% url 'videojuego_update' pk=videojuego.id %}" class="edit-icon position-absolute">
+                                            <i class="fas fa-pencil-alt"></i>
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                {% empty %}
+                    <p>No se han encontrado videojuegos</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <! --------------------------- RECOPILACIONES ------------------------------->
+            <h3>Recopilaciones</h3>
+            <hr>
+            <div class="row">
+                {% for recopilacion in genero.recopilaciones_generos.all|dictsort:"nombre" %}
+                    <div class="col-sm-4 col-xl-2 mb-3">
+                        <a href="{% url 'recopilacion_detail' id=recopilacion.id %}">
+                            <div class="card game">
+                                {% if recopilacion.img %}
+                                    <img src="{{ recopilacion.img }}" class="card-img-top {% if recopilacion.wish_list %}wishlist-img{% endif %}" alt="{{ recopilacion.nombre }}">
+                                {% endif %}
+                                {% if recopilacion.wish_list %}
+                                    <span class="badge wishlist-badge">Wishlist</span>
+                                {% elif recopilacion.tenemos == 'n' %}
+                                    <span class="badge wishlist-badge">No tenemos</span>
+                                {% endif %}
+                                <div class="card-body game">
+                                    <h2 class="card-title h5">{{ recopilacion.nombre }}</h2>
+                                    {% if recopilacion.descripcion|length > 70 %}
+                                    <p class="card-text">{{ recopilacion.descripcion|safe|slice:":70" }}...</p>
+                                    {% elif recopilacion.descripcion|length < 70 %}
+                                    <p class="card-text">{{ recopilacion.descripcion|safe }}</p>
+                                    {% elif recopilacion.descripcion|length == 0 %}
+                                    <p class="card-text d-none"></p>
+                                    {% endif %}
+                                    {% if user.is_authenticated and recopilacion.usuario == user %}
+                                        <a href="{% url 'recopilacion_update' pk=recopilacion.id %}" class="edit-icon position-absolute">
+                                            <i class="fas fa-pencil-alt"></i>
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                {% empty %}
+                    <p>No se han encontrado recopilaciones</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
