@@ -345,6 +345,73 @@ class VideojuegoListView(TemplateView):
             return base_name, self.roman_to_int(roman_part), arabic_part, suffix
         return name, None, 0, ''
 
+    def get_year(self, anio):
+        """Devuelve el año como entero; si no es válido, lo manda al final."""
+        try:
+            return int(str(anio).strip())
+        except (TypeError, ValueError):
+            return float('inf')
+
+    def sort_videojuegos(self, videojuegos):
+        """Agrupa por nombre base y ordena cada saga.
+
+        Los que tienen número romano se ordenan por su número romano.
+        Los que no lo tienen se colocan según su año entre los romanos.
+        """
+        def normalize_key(name):
+            return re.sub(r'\s+', ' ', name.casefold()).strip()
+
+        groups = {}
+        for videojuego in videojuegos:
+            base_name, roman_value, arabic_value, suffix = self.parse_name(videojuego.nombre)
+            groups.setdefault(normalize_key(base_name), []).append({
+                'videojuego': videojuego,
+                'base_name': base_name,
+                'roman_value': roman_value,
+                'arabic_value': arabic_value,
+                'suffix': suffix,
+                'year': self.get_year(videojuego.anio),
+                'name_key': videojuego.nombre.casefold(),
+            })
+
+        # Unir en una misma saga los grupos cuyo nombre empieza por otro
+        # (por ejemplo "Assassin's Creed Altaïr's Chronicles" empieza por
+        # "Assassin's Creed"). Se usa el prefijo más corto como clave.
+        keys = sorted(groups)
+        merged_groups = {}
+        for key in keys:
+            parent = key
+            for other in keys:
+                if other != key and key.startswith(other + ' ') and len(other) < len(parent):
+                    parent = other
+            merged_groups.setdefault(parent, []).extend(groups[key])
+
+        result = []
+        for base_key in sorted(merged_groups):
+            items = merged_groups[base_key]
+            roman_items = [item for item in items if item['roman_value'] is not None]
+            other_items = [item for item in items if item['roman_value'] is None]
+
+            roman_items.sort(key=lambda item: (
+                item['roman_value'], item['arabic_value'], item['year'],
+                item['suffix'].casefold(), item['name_key']))
+
+            # Para un juego sin número romano, cuenta cuántos romanos salieron antes o el mismo año
+            # y lo intercala en esa posición del grupo.
+            group_sorted = []
+            for index, item in enumerate(roman_items):
+                key = (base_key, index, 0, 0, '', item['name_key'])
+                group_sorted.append((key, item['videojuego']))
+            for item in other_items:
+                position = sum(1 for roman in roman_items if roman['year'] <= item['year'])
+                key = (base_key, position - 0.5, 1, item['year'], item['name_key'], '')
+                group_sorted.append((key, item['videojuego']))
+
+            group_sorted.sort(key=lambda pair: pair[0])
+            result.extend(videojuego for _, videojuego in group_sorted)
+
+        return result
+
     def get_context_data(self, **kwargs):
         context = super(VideojuegoListView, self).get_context_data(**kwargs)
 
@@ -410,19 +477,9 @@ class VideojuegoListView(TemplateView):
             # Filtrar por carpeta seleccionada
             videojuegos = videojuegos.filter(carpeta_id=carpeta)
 
-        # Ordenar por nombre base y, si existe, por el número romano/arábigo antes de eliminar duplicados
+        # Ordenar por nombre base y, dentro de cada saga, por número romano y año
         videojuegos_list = list(videojuegos)
-
-        def sort_key(videojuego):
-            base_name, roman_value, arabic_value, suffix = self.parse_name(videojuego.nombre)
-            if roman_value is None:
-                # Tupla de la misma forma y tipos que el resto para poder comparar
-                return (base_name.casefold(), float('inf'), 0, '', videojuego.nombre.casefold())
-            return (base_name.casefold(), roman_value, arabic_value, suffix.casefold(),
-                    videojuego.nombre.casefold())
-
-        # Ordenar la lista de videojuegos
-        videojuegos_sorted = sorted(videojuegos_list, key=sort_key)
+        videojuegos_sorted = self.sort_videojuegos(videojuegos_list)
 
 
         # Eliminar duplicados en Python
