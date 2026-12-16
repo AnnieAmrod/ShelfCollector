@@ -23,6 +23,11 @@ class GeneroCreateView(AreaRestringidaMixin, GeneroMixin, SuccessMessageMixin, C
 
     success_message = "Género creado exitosamente"
 
+    def form_valid(self, form):
+        # Asignar el usuario actual al campo 'usuario' del formulario
+        form.instance.usuario = self.request.user
+        return super().form_valid(form)
+
     def get_success_message(self, cleaned_data):
         return self.success_message + ' - ' + str(self.object)
 
@@ -31,6 +36,12 @@ class GeneroUpdateView(AreaRestringidaMixin, GeneroMixin, SuccessMessageMixin, U
     model = Genero
 
     success_message = "Genero editado exitosamente"
+
+    def get_queryset(self):
+        # Solo el dueño del género o un usuario staff puede editarlo
+        if self.request.user.is_staff:
+            return Genero.objects.all()
+        return Genero.objects.filter(usuario=self.request.user)
 
     def get_success_message(self, cleaned_data):
         return self.success_message + ' - ' + str(self.object)
@@ -41,6 +52,12 @@ class GeneroDeleteView(AreaRestringidaMixin, SuccessMessageMixin, DeleteView):
     success_url = reverse_lazy('generos')
     template_name = 'common/genero_confirm_delete.html'
     success_message = "Género borrado exitosamente"
+
+    def get_queryset(self):
+        # Solo el dueño del género o un usuario staff puede borrarlo
+        if self.request.user.is_staff:
+            return Genero.objects.all()
+        return Genero.objects.filter(usuario=self.request.user)
 
     def get_success_message(self, cleaned_data):
         return self.success_message + ' - ' + str(self.object)
@@ -56,11 +73,13 @@ class GeneroListView(TemplateView):
         nombre = self.request.GET.get('nombre')
 
         # Obtener todos los géneros
-        if not self.request.user.is_authenticated:
-            generos = Genero.objects.all()
-        else:
-            # Filtrar solo los géneros del usuario autenticado
-            generos = Genero.objects.filter(usuario=self.request.user)
+        # Filtro antiguo: sin sesión se veían todos y, con sesión, solo los del usuario
+        # if not self.request.user.is_authenticated:
+        #     generos = Genero.objects.all()
+        # else:
+        #     # Filtrar solo los géneros del usuario autenticado
+        #     generos = Genero.objects.filter(usuario=self.request.user)
+        generos = Genero.objects.all()
 
         # Filtrar los objetos de Genero utilizando los filtros recibidos
         if nombre:
