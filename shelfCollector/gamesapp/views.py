@@ -47,10 +47,14 @@ class DistribuidorUpdateView(AreaRestringidaMixin, DistribuidorMixin, SuccessMes
         return self.success_message + ' - ' + str(self.object)
 
 
-class DistribuidorDeleteView(AreaRestringidaMixin, DeleteView):
+class DistribuidorDeleteView(AreaRestringidaMixin, SuccessMessageMixin, DeleteView):
     model = Distribuidor
     success_url = reverse_lazy('distribuidor')
     template_name = 'gamesapp/distribuidor_confirm_delete.html'
+    success_message = "Distribuidor borrado exitosamente"
+
+    def get_success_message(self, cleaned_data):
+        return self.success_message + ' - ' + str(self.object)
 
 
 # Desarrollador ***********************************************************************************************
@@ -73,10 +77,14 @@ class DesarrolladorUpdateView(AreaRestringidaMixin, DesarrolladorMixin, SuccessM
         return self.success_message + ' - ' + str(self.object)
 
 
-class DesarrolladorDeleteView(AreaRestringidaMixin, DeleteView):
+class DesarrolladorDeleteView(AreaRestringidaMixin, SuccessMessageMixin, DeleteView):
     model = Desarrollador
     success_url = reverse_lazy('desarrollador')
     template_name = 'gamesapp/desarrollador_confirm_delete.html'
+    success_message = "Desarrollador borrado exitosamente"
+
+    def get_success_message(self, cleaned_data):
+        return self.success_message + ' - ' + str(self.object)
 
 
 # Modo de juego ************************************************************************************************
@@ -99,10 +107,14 @@ class ModoUpdateView(AreaRestringidaMixin, ModoMixin, SuccessMessageMixin, Updat
         return self.success_message + ' - ' + str(self.object)
 
 
-class ModoDeleteView(AreaRestringidaMixin, DeleteView):
+class ModoDeleteView(AreaRestringidaMixin, SuccessMessageMixin, DeleteView):
     model = Modo
     success_url = reverse_lazy('modo')
     template_name = 'gamesapp/modo_confirm_delete.html'
+    success_message = "Modo de juego borrado exitosamente"
+
+    def get_success_message(self, cleaned_data):
+        return self.success_message + ' - ' + str(self.object)
 
 
 # Plataforma ***************************************************************************************************
@@ -125,10 +137,14 @@ class PlataformaUpdateView(AreaRestringidaMixin, PlataformaMixin, SuccessMessage
         return self.success_message + ' - ' + str(self.object)
 
 
-class PlataformaDeleteView(AreaRestringidaMixin, DeleteView):
+class PlataformaDeleteView(AreaRestringidaMixin, SuccessMessageMixin, DeleteView):
     model = Plataforma
     success_url = reverse_lazy('plataforma')
     template_name = 'gamesapp/plataforma_confirm_delete.html'
+    success_message = "Plataforma borrada exitosamente"
+
+    def get_success_message(self, cleaned_data):
+        return self.success_message + ' - ' + str(self.object)
 
 
 # Edad Recomendada *********************************************************************************************
@@ -151,10 +167,14 @@ class EdadRecomendadaUpdateView(AreaRestringidaMixin, EdadRecomendadaMixin, Succ
         return self.success_message + ' - ' + str(self.object)
 
 
-class EdadRecomendadaDeleteView(AreaRestringidaMixin, DeleteView):
+class EdadRecomendadaDeleteView(AreaRestringidaMixin, SuccessMessageMixin, DeleteView):
     model = EdadRecomendada
     success_url = reverse_lazy('edad_recomendada')
     template_name = 'gamesapp/edad_recomendada_confirm_delete.html'
+    success_message = "Edad Recomendada borrada exitosamente"
+
+    def get_success_message(self, cleaned_data):
+        return self.success_message + ' - ' + str(self.object)
 
 
 # Tipo de Contenido *********************************************************************************************
@@ -177,10 +197,14 @@ class TipoContenidoUpdateView(AreaRestringidaMixin, TipoContenidoMixin, SuccessM
         return self.success_message + ' - ' + str(self.object)
 
 
-class TipoContenidoDeleteView(AreaRestringidaMixin, DeleteView):
+class TipoContenidoDeleteView(AreaRestringidaMixin, SuccessMessageMixin, DeleteView):
     model = TipoContenido
     success_url = reverse_lazy('tipo_contenido')
     template_name = 'gamesapp/tipo_contenido_confirm_delete.html'
+    success_message = "Tipo de contenido borrado exitosamente"
+
+    def get_success_message(self, cleaned_data):
+        return self.success_message + ' - ' + str(self.object)
 
 
 # Colección *****************************************************************************************************
@@ -203,10 +227,14 @@ class ColeccionUpdateView(AreaRestringidaMixin, ColeccionMixin, SuccessMessageMi
         return self.success_message + ' - ' + str(self.object)
 
 
-class ColeccionDeleteView(AreaRestringidaMixin, DeleteView):
+class ColeccionDeleteView(AreaRestringidaMixin, SuccessMessageMixin, DeleteView):
     model = Coleccion
     success_url = reverse_lazy('coleccion')
     template_name = 'gamesapp/coleccion_confirm_delete.html'
+    success_message = "Colección borrada exitosamente"
+
+    def get_success_message(self, cleaned_data):
+        return self.success_message + ' - ' + str(self.object)
 
 
 # Programa ******************************************************************************************************
@@ -229,10 +257,14 @@ class ProgramaUpdateView(AreaRestringidaMixin, ProgramaMixin, SuccessMessageMixi
         return self.success_message + ' - ' + str(self.object)
 
 
-class ProgramaDeleteView(AreaRestringidaMixin, DeleteView):
+class ProgramaDeleteView(AreaRestringidaMixin, SuccessMessageMixin, DeleteView):
     model = Programa
     success_url = reverse_lazy('programa')
     template_name = 'gamesapp/programa_confirm_delete.html'
+    success_message = "Programa borrado exitosamente"
+
+    def get_success_message(self, cleaned_data):
+        return self.success_message + ' - ' + str(self.object)
 
 
 # Videojuego ****************************************************************************************************
@@ -289,10 +321,14 @@ class VideojuegoUpdateView(AreaRestringidaMixin, VideojuegoMixin, SuccessMessage
         return context
 
 
-class VideojuegoDeleteView(AreaRestringidaMixin, DeleteView):
+class VideojuegoDeleteView(AreaRestringidaMixin, SuccessMessageMixin, DeleteView):
     model = Videojuego
-    success_url = reverse_lazy('videojuego')
+    success_url = reverse_lazy('videojuegos')
     template_name = 'gamesapp/videojuego_confirm_delete.html'
+    success_message = "Videojuego borrado exitosamente"
+
+    def get_success_message(self, cleaned_data):
+        return self.success_message + ' - ' + str(self.object)
 
 
 class VideojuegoListView(TemplateView):
@@ -602,10 +638,14 @@ class RecopilacionUpdateView(AreaRestringidaMixin, RecopilacionMixin, SuccessMes
         return self.success_message + ' - ' + str(self.object)
 
 
-class RecopilacionDeleteView(AreaRestringidaMixin, DeleteView):
+class RecopilacionDeleteView(AreaRestringidaMixin, SuccessMessageMixin, DeleteView):
     model = Recopilacion
-    success_url = reverse_lazy('recopilacion')
+    success_url = reverse_lazy('recopilaciones')
     template_name = 'gamesapp/recopilacion_confirm_delete.html'
+    success_message = "Recopilación borrada exitosamente"
+
+    def get_success_message(self, cleaned_data):
+        return self.success_message + ' - ' + str(self.object)
 
 
 class RecopilacionListView(TemplateView):

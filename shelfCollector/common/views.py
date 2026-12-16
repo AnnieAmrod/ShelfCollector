@@ -36,10 +36,14 @@ class GeneroUpdateView(AreaRestringidaMixin, GeneroMixin, SuccessMessageMixin, U
         return self.success_message + ' - ' + str(self.object)
 
 
-class GeneroDeleteView(AreaRestringidaMixin, DeleteView):
+class GeneroDeleteView(AreaRestringidaMixin, SuccessMessageMixin, DeleteView):
     model = Genero
-    success_url = reverse_lazy('genero')
+    success_url = reverse_lazy('generos')
     template_name = 'common/genero_confirm_delete.html'
+    success_message = "Género borrado exitosamente"
+
+    def get_success_message(self, cleaned_data):
+        return self.success_message + ' - ' + str(self.object)
 
 
 class GeneroListView(TemplateView):
@@ -137,7 +141,11 @@ class CarpetaUpdateView(AreaRestringidaMixin, CarpetaMixin, SuccessMessageMixin,
         return self.success_message + ' - ' + str(self.object)
 
 
-class CarpetaDeleteView(AreaRestringidaMixin, DeleteView):
+class CarpetaDeleteView(AreaRestringidaMixin, SuccessMessageMixin, DeleteView):
     model = Carpeta
-    success_url = reverse_lazy('carpeta')
+    success_url = reverse_lazy('carpetas')
     template_name = 'common/carpeta_confirm_delete.html'
+    success_message = "Carpeta borrada exitosamente"
+
+    def get_success_message(self, cleaned_data):
+        return self.success_message + ' - ' + str(self.object)
