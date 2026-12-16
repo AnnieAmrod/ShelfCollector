@@ -1,0 +1,44 @@
+{% extends 'common/base_gamesapp.html' %}
+
+{% block content %}
+<div class="container-fluid pb-5">
+    <div class="col-md-9 pb-5">
+        <h1>Listado de géneros</h1>
+        <div class="row">
+            {% if generos %}
+                {% for genero in generos %}
+                    <div class="col-sm-4 col-xl-2 mb-3">
+                        <a href="{% url 'genero_detail' id=genero.id %}">
+                            <div class="card game">
+                                <div class="card-body game">
+                                    <h2 class="card-title h5">{{ genero.nombre }}</h2>
+                                    {% if genero.descripcion|length > 70 %}
+                                    <p class="card-text">{{ genero.descripcion|safe|slice:":70" }}...</p>
+                                    {% elif genero.descripcion|length < 70 %}
+                                    <p class="card-text">{{ genero.descripcion|safe }}
+                                    {% elif genero.descripcion|length == 0 %}
+                                    <p class="card-text d-none"></p>
+                                    {% endif %}
+                                    {% if user.is_authenticated and genero.usuario == user %}
+                                        <a href="{% url 'genero_update' pk=genero.id %}" class="edit-icon position-absolute">
+                                            <i class="fas fa-pencil-alt"></i>
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p>No se han encontrado géneros</p>
+            {% endif %}
+        </div>
+    </div>
+    <!-- Botón "+" para añadir género -->
+    {% if user.is_authenticated %}
+        <a href="{% url 'genero_create' %}" class="btn btn-primary btn-float">
+            <i class="fas fa-plus"></i>
+        </a>
+    {% endif %}
+</div>
+{% endblock %}
