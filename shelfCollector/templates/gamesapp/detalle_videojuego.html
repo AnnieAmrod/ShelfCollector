@@ -80,13 +80,13 @@
             {% endif %}
             {% if videojuego.genero.count == 1 %}
                 {% for genero in videojuego.genero.all %}
-                    {{ genero }}
+                    <a href="{% url 'genero_detail' id=genero.id %}">{{ genero }}</a>
                 {% endfor %}
                 </p>
             {% else %}
             <br>
                 {% for genero in videojuego.genero.all %}
-                    {{ genero }}{% if not forloop.last %}, {% endif %}
+                    <a href="{% url 'genero_detail' id=genero.id %}">{{ genero }}</a>{% if not forloop.last %}, {% endif %}
                 {% endfor %}
                 </p>
             {% endif %}
